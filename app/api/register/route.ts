@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import bcrypt from 'bcryptjs'
 import { supabase } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
@@ -28,11 +27,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Username already taken. Please choose another.' }, { status: 409 })
   }
 
-  const password_hash = await bcrypt.hash(password, 10)
-
   const { error } = await supabase
     .from('demo_users')
-    .insert({ username: username.toLowerCase(), password_hash })
+    .insert({ username: username.toLowerCase(), password })
 
   if (error) {
     return NextResponse.json({ error: 'Failed to create account. Please try again.' }, { status: 500 })

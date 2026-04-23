@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import bcrypt from 'bcryptjs'
 import { supabase } from '@/lib/supabase'
 
 export async function POST(req: NextRequest) {
@@ -11,17 +10,12 @@ export async function POST(req: NextRequest) {
 
   const { data: user } = await supabase
     .from('demo_users')
-    .select('id, password_hash')
+    .select('id, password')
     .eq('username', username.toLowerCase())
+    .eq('password', password)
     .single()
 
   if (!user) {
-    return NextResponse.json({ error: 'Invalid username or password.' }, { status: 401 })
-  }
-
-  const valid = await bcrypt.compare(password, user.password_hash)
-
-  if (!valid) {
     return NextResponse.json({ error: 'Invalid username or password.' }, { status: 401 })
   }
 
