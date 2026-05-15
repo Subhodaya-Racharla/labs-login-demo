@@ -2,11 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 
 export default function RegisterPage() {
   const router = useRouter()
-  const [form, setForm] = useState({ username: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -17,18 +16,12 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-
-    if (form.password !== form.confirm) {
-      setError('Passwords do not match.')
-      return
-    }
-
     setLoading(true)
 
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: form.username, password: form.password }),
+      body: JSON.stringify(form),
     })
 
     const data = await res.json()
@@ -39,14 +32,13 @@ export default function RegisterPage() {
       return
     }
 
-    router.push('/login?registered=1')
+    router.push('/thankyou')
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-sm">
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          {/* Header */}
           <div className="mb-8 text-center">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gray-900 mb-4">
               <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -57,7 +49,6 @@ export default function RegisterPage() {
             <p className="text-sm text-gray-500 mt-1">Choose a username and password</p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -93,23 +84,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="confirm" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Confirm password
-              </label>
-              <input
-                id="confirm"
-                name="confirm"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={form.confirm}
-                onChange={handleChange}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition"
-              />
-            </div>
-
             {error && (
               <p className="text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-3.5 py-2.5">
                 {error}
@@ -124,13 +98,6 @@ export default function RegisterPage() {
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
-
-          <p className="text-center text-sm text-gray-500 mt-6">
-            Already have an account?{' '}
-            <Link href="/login" className="text-gray-900 font-medium hover:underline">
-              Sign in
-            </Link>
-          </p>
         </div>
       </div>
     </div>
